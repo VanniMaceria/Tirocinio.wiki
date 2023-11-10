@@ -18,49 +18,41 @@ geolib.js is a Google Earth Engine Javascript library that contains functions fo
      //define your region of interest...
 
      //how to call a function
-     geolib.generateLandsatNDVI(roi, '2022-01-01', '2022-04-01', 10);
-     geolib.generateSentinelNDVI(roi, '2022-01-01', '2022-04-01', 10);
+     geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10);
      ```
 ****
 ## Let's have a look to the functions
 
-By taking for example `generateSentinelNDVI(roi, startDate, endDate, cloudCover)`, the user will be able to generate ndvi map for its region of interest.
+By taking for example `generateSentinelNDVI_mean(roi, startDate, endDate, cloudCover)`, the user will be able to generate ndvi map for its region of interest.
 
 ``` javascript
-exports.generateSentinelNDVI = function(roi, startDate, endDate, cloudCover){
-//filtering section
-var S2 = ee.ImageCollection("COPERNICUS/S2")
-  .filterBounds(roi)  //filtro l'ImageCollection per regione di interesse
-  .filterDate(startDate, endDate) //per data
-  .filter(ee.Filter.lte('CLOUDY_PIXEL_PERCENTAGE', cloudCover))
-  .median()
-  .clip(roi);
-//end filtering section
+exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCover) {
+  //filtering section
+  var sentinelImages = filterFromSentinel2(roi, startDate, endDate, cloudCover);
 
-//bands selection section
-var nir = S2.select('B8');  //B8 è la banda del vicino infrarosso in Sentinel-2
-var red = S2.select('B4');  //B4 è la banda del rosso in Sentinel-2
-//end bands selection section
+    //`bands selection section`
+    var ndviCollection = sentinelImages.map(function (image) {
+    var nir = image.select('B8');
+    var red = image.select('B4');
+    //ndvi calculation section
+    var ndvi = nir.subtract(red).divide(nir.add(red)).rename('NDVI');
+    return ndvi;
+  });
 
-//ndvi calculation section
-var ndvi = nir.subtract(red).divide(nir.add(red)).rename('NDVI');
-//print(ndvi);
-//end ndvi calculation section
+  var ndviMean = ndviCollection.mean().rename('NDVI_mean');
 
-//visualization parameters section
-var ndviParams = {
-  min: -1,
-  max: 1, 
-  palette: ['blue', 'white', 'green']
-};
-//end defining visualization parameters
+  var ndviMeanClipped = ndviMean.clip(roi);
 
-//layer visualization section
-Map.centerObject(roi);
-Map.addLayer(ndvi, ndviParams, "S2-NDVI");
-//end layer visualization
+  var ndviMeanParams = {
+    min: -1,
+    max: 1,
+    palette: ['blue', 'white', 'green']
+  };
 
-return ndvi;  //at the end the function returns the previously calculated band, in case the user wishes to use it
+  Map.centerObject(roi);
+  Map.addLayer(ndviMeanClipped, ndviMeanParams, "S2-NDVI Mean Clipped");
+
+  return ndviMeanClipped;
 };
 ```
 1. In the `filtering section`, the function will filter the ImageCollection `"COPERNICUS/S2"` by the params the user will give in input (roi, startDate, endDate, cloudCover):
@@ -98,7 +90,7 @@ return ndvi;  //at the end the function returns the previously calculated band, 
 Thanks to the return of the band in every function, it is possible to create a new layer, based on the user's needs. Here there is an example:
 
 ```javascript
-var s2ndvi = geolib.generateSentinelNDVI(roi, '2022-01-01', '2022-04-01', 10);
+var s2ndvi = geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10);
 var s2ndviParams = {
   min: -1,
   max: 1,
