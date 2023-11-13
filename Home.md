@@ -112,4 +112,5 @@ Export.image.toDrive({
   folder: "GEE/ndvi",  //this is the folder, where your image will be stored in. If it does not exist, it will be created automatically
   region: roi,
   fileFormat: "GeoTIFF"
+});
 ```
