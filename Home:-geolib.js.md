@@ -29,33 +29,57 @@ By taking for example `generateSentinelNDVI_mean(roi, startDate, endDate, cloudC
 exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCover) {
   //filtering section
   var sentinelImages = filterFromSentinel2(roi, startDate, endDate, cloudCover);
+  //
 
-    //`bands selection section`
-    var ndviCollection = sentinelImages.map(function (image) {
-    var nir = image.select('B8');
-    var red = image.select('B4');
-    //ndvi calculation section
-    var ndvi = nir.subtract(red).divide(nir.add(red)).rename('NDVI');
-    return ndvi;
-  });
+  //index calculation section
+  var ndviCollection = calculateNDVI(sentinelImages);
+  //
 
   var ndviMean = ndviCollection.mean().rename('NDVI_mean');
-
-  var ndviMeanClipped = ndviMean.clip(roi);
-
+  var ndviClipped = ndviMean.clip(roi);
+  
+  //class creation section
+  var ndviClass = ee.Image(0)
+                  .where(ndviMean.gte(-1).and(ndviMean.lte(0.1)), 1)
+                  .where(ndviMean.gt(0.1).and(ndviMean.lte(0.2)), 2)
+                  .where(ndviMean.gt(0.2).and(ndviMean.lte(0.3)), 3)
+                  .where(ndviMean.gt(0.3).and(ndviMean.lte(0.4)), 4)
+                  .where(ndviMean.gt(0.4).and(ndviMean.lte(0.5)), 5)
+                  .where(ndviMean.gt(0.5).and(ndviMean.lte(0.6)), 6)
+                  .where(ndviMean.gt(0.6).and(ndviMean.lte(0.7)), 7)
+                  .where(ndviMean.gt(0.7).and(ndviMean.lte(0.8)), 8)
+                  .where(ndviMean.gt(0.8).and(ndviMean.lte(0.9)), 9)
+                  .where(ndviMean.gt(0.9).and(ndviMean.lte(1)), 10);
+  //
+                  
+  ndviClass = ndviClass.clip(roi);
+                  
+  var classes = ['-1 - 0.1', '0.1 - 0.2', '0.2 - 0.3', '0.3 - 0.4', '0.4 - 0.5', '0.5 - 0.6', '0.6 - 0.7', '0.7 - 0.8', '0.8 - 0.9', '0.9 - 1'];
+  var colors = ['white', '#CEE8C0', '#B9DFA5', '#AED996', '#96CE78', '#7FC45A', '#69B441', '#589636', '#2C4B1B', '#233C16'];
+  
+  //visualization parameters section
   var ndviMeanParams = {
-    min: -1,
-    max: 1,
-    palette: ['blue', 'white', 'green']
+    min: 1,
+    max: 10,
+    palette: colors 
   };
+  //
 
+  //layer visualization section
   Map.centerObject(roi);
-  Map.addLayer(ndviMeanClipped, ndviMeanParams, "S2-NDVI Mean Clipped");
+  Map.addLayer(ndviClipped, {min: -1, max: 1, palette: ['blue', 'white', 'green']}, "S2-NDVI Mean");
+  Map.addLayer(ndviClass, ndviMeanParams, "S2-NDVI Mean Classified");
+  addLegend(classes, colors);
+  //
 
-  return ndviMeanClipped;
+  return {
+    ndviClassified: ndviClass, //ndvi classificato
+    ndviUnclassified: ndviClipped //ndvi non classificato
+  };
 };
 ```
 1. In the `filtering section`, the function will filter the ImageCollection `"COPERNICUS/S2"` by the params the user will give in input (roi, startDate, endDate, cloudCover):
+    * If you want to see the code of this function, go to `geolib.js`;
     * `COPERNICUS/S2` is a collection of satellite images provided by the Sentinel-2 program, which is part of the European Copernicus program. This 
        program offers free and open-access data from a series of satellites dedicated to Earth observation.
 
@@ -69,35 +93,38 @@ exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCove
       When working with the `COPERNICUS/S2` ImageCollection, it is possible to apply temporal, spatial, and quality filters to obtain specific datasets 
       for the area and time period of interest. These data can be used to conduct a wide range of analyses and studies on the Earth's surface.
 
-      If you're looking more information about it, check [the official documentation page](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2#description)
+      If you're looking more information about it, check [the official documentation page](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2#description);
 
-2. In the `bands selection section`, bands _'B8'_ and _'B4'_ are selected from S2image, and are assigned to `nir` and `red` variables;
-3. Afterwards, in the `ndvi calculation section`, the ndvi band is calculated with the following formula:
-    * **_(NIR - RED) / (NIR + RED)_**
-4. Then, in the `visualization parameters section`, a dictionary object is created. It cointains informations about the range of pixel values and the palette;
-5. In the end, the `layer visualization section` adds the layer to the map:
+2. In the `index calculation section`, the funtion `calculateNDVI(sentinelImages)` is called, and the output will be an `ImageCollection` of images where ndvi index is calculated: 
+   <p align="center"><b><i>(NIR - RED) / (NIR + RED)</i></b></p>
+3. Afterwards, in the `class creation section`, 10 classes are created so that values ​​falling within one class are assigned to that one;
+4. Then, in the `visualization parameters section`, a dictionary object is created. It cointains informations about the first and last classes and the palette, which is a list of colors, where every element of the list represents a class;
+5. In the `layer visualization section` adds the layer and the legend to the map:
     * The first parameter is an eeObject (Collection or Feature or Image or RawMapId);
     * The second parameter specifies the display parameters defined above;
     * The last parameter is the name given to the layer;
     > `Map.addLayer()` specificies more parameters, please check [documentation](https://developers.google.com/earth-engine/apidocs/map-addlayer) for more
-
-**This is how all the functions in geolib.js work**
+6. In the end, the function returns two images, the classified one and the unclassified. This is done in case the user wants to download the images or create a custom classification
+**This is how all the index functions in geolib.js work**
 
 > [!WARNING]  
 > The functions will not always work correctly, the choice of parameters affects operation. Among the possible errors, the most common are: "invalid time range" or "bands not available for the time range selected".
 
 ## Customize the outputs
-Thanks to the return of the band in every function, it is possible to create a new layer, based on the user's needs. Here there is an example:
+Thanks to the return of every function, it is possible to create a new layer, based on the user's needs. Here there is an example:
 
 ```javascript
-var s2ndvi = geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10);
-var s2ndviParams = {
+var result = geolib.generateSentinelNDVI_mean(roi, "2022-01-01", "2022-12-31", 10);
+var ndvi = result.ndviUnclassified;
+
+var visParams = {
   min: -1,
   max: 1,
-  palette: ['#A2D9A6', '#57A639', '#0A542A']  //new palette
+  palette: ['white', 'grey', 'black']
 };
 
-Map.addLayer(s2ndvi, s2ndviParams, "New Layer");
+Map.addLayer(ndvi, visParams, "My layer");
+
 ```
 
 ## Get your layers
@@ -106,7 +133,7 @@ Google Earth Engine provides a very simple way to save your outputs and store th
 Here is an example:
 ```javascript
 Export.image.toDrive({
-  image: s2ndvi,
+  image: ndvi,
   description: "raster_ndvi_layer_of_my_region",
   scale: 30,
   folder: "GEE/ndvi",  //this is the folder, where your image will be stored in. If it does not exist, it will be created automatically
