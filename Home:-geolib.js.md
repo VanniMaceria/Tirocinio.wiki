@@ -103,8 +103,10 @@ exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCove
     * The first parameter is an eeObject (Collection or Feature or Image or RawMapId);
     * The second parameter specifies the display parameters defined above;
     * The last parameter is the name given to the layer;
-    > `Map.addLayer()` specificies more parameters, please check [documentation](https://developers.google.com/earth-engine/apidocs/map-addlayer) for more
+    > `Map.addLayer()` specificies more parameters, please check [documentation](https://developers.google.com/earth-engine/apidocs/map-addlayer) for more.
+
 6. In the end, the function returns two images, the classified one and the unclassified. This is done in case the user wants to download the images or create a custom classification
+
 **This is how all the index functions in geolib.js work**
 
 > [!WARNING]  
