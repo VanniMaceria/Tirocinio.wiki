@@ -18,15 +18,15 @@ geolib.js is a Google Earth Engine Javascript library that contains functions fo
      //define your region of interest...
 
      //how to call a function
-     geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10);
+     geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10, true);
      ```
 ****
 ## Let's have a look to the functions
 
-By taking for example `generateSentinelNDVI_mean(roi, startDate, endDate, cloudCover)`, the user will be able to generate ndvi map for its region of interest.
+By taking for example `generateSentinelNDVI_mean(roi, startDate, endDate, cloudCover, legendVisibility)`, the user will be able to generate ndvi map for its region of interest.
 
 ``` javascript
-exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCover) {
+exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCover, legendVisibility) {
   //filtering section
   var sentinelImages = filterFromSentinel2(roi, startDate, endDate, cloudCover);
   //
@@ -69,7 +69,10 @@ exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCove
   Map.centerObject(roi);
   Map.addLayer(ndviClipped, {min: -1, max: 1, palette: ['blue', 'white', 'green']}, "S2-NDVI Mean");
   Map.addLayer(ndviClass, ndviMeanParams, "S2-NDVI Mean Classified");
-  addLegend(classes, colors);
+
+  if(legendVisibility == true){
+    addLegend(classes, colors);
+  }
   //
 
   return {
