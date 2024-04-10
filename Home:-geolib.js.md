@@ -21,7 +21,17 @@ geolib.js is a Google Earth Engine Javascript library that contains functions fo
      geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10, true);
      ```
 ****
-## Let's have a look to the functions
+
+ ## Let's have a look at parameters
+   
+   - ```roi``` defines your area of interest, it can be a shapefile, a **Polygon** object or any other **FeatureCollection** of geometries;
+   - ```startDate``` and ```endDate``` represent the **temporal bounds** within images will be selected;
+   - ```cloudCover``` indicates the **maximum cloudy percentage** of the images that will be selected;
+   - ```legendVisibility``` is a boolean value that specifies whether the **legend** will be **displayed** or not.
+
+****
+
+## Let's have a look at the functions
 
 By taking for example `generateSentinelNDVI_mean(roi, startDate, endDate, cloudCover, legendVisibility)`, the user will be able to generate ndvi map for its region of interest.
 
