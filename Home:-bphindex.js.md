@@ -1,24 +1,24 @@
 Welcome to the Tirocinio wiki!
 
-geolib.js is a Google Earth Engine Javascript library that contains functions for calculating and generating maps on geophysical indices such as NDVI, NDBI, etc...
+bphindex.js is a Google Earth Engine Javascript library that contains functions for calculating and generating maps on geophysical indices such as NDVI, NDBI, etc...
 
 ## How to use it
 1. First thing first, the functions are designed to work on Google Earth Engine platform, so, in order to use them, you must have a Google Earth Engine account:
    - If you don't have a Google Earth Engine account yet, please follow this [tutorial](https://developers.google.com/earth-engine/guides/access#a-role-in-a-cloud-project).
 2. Once you are registered on the platform and have created your repository, you are ready to import the library.js file:
-   - Go to geolib.js file, which is placed in GEE_scripts folder;
+   - Go to bphindex.js file, which is placed in GEE_scripts folder;
    - Copy the raw content and paste it to a file you created in your Google Earth Engine repository.
 3. Now, all is set to use the functions that the library offers:
    - In the file you are working with, import the module you created just before;
    -  Then, call the functions in the following way: <br><br>
      ```javascript
      //import of the library module
-     var geolib = require("users/your_user_name/repository_name:your_module_name");
+     var bphindex= require("users/your_user_name/repository_name:your_module_name");
      
      //define your region of interest...
 
      //how to call a function
-     geolib.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10, true);
+     bphindex.generateSentinelNDVI_mean(roi, '2022-01-01', '2022-04-01', 10, true);
      ```
 ****
 
@@ -92,7 +92,7 @@ exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCove
 };
 ```
 1. In the `filtering section`, the function will filter the ImageCollection `"COPERNICUS/S2"` by the params the user will give in input (roi, startDate, endDate, cloudCover):
-    * If you want to see the code of this function, go to `geolib.js`;
+    * If you want to see the code of this function, go to `bphindex.js`;
     * `COPERNICUS/S2` is a collection of satellite images provided by the Sentinel-2 program, which is part of the European Copernicus program. This 
        program offers free and open-access data from a series of satellites dedicated to Earth observation.
 
@@ -120,7 +120,7 @@ exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCove
 
 6. In the end, the function returns two images, the classified one and the unclassified. This is done in case the user wants to download the images or create a custom classification
 
-**This is how all the index functions in geolib.js work**
+**This is how all the indexes functions in bphindex.js work**
 
 > [!WARNING]  
 > The functions will not always work correctly, the choice of parameters affects operation. Among the possible errors, the most common are: "invalid time range" or "bands not available for the time range selected".
@@ -129,7 +129,7 @@ exports.generateSentinelNDVI_mean = function (roi, startDate, endDate, cloudCove
 Thanks to the return of every function, it is possible to create a new layer, based on the user's needs. Here there is an example:
 
 ```javascript
-var result = geolib.generateSentinelNDVI_mean(roi, "2022-01-01", "2022-12-31", 10);
+var result = bphindex.generateSentinelNDVI_mean(roi, "2022-01-01", "2022-12-31", 10);
 var ndvi = result.ndviUnclassified;
 
 var visParams = {
